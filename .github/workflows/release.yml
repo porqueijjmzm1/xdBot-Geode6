@@ -1,14 +1,13 @@
 name: Release
 
-# Push a tag like v2.5.2 (matching "version" in mod.json) to build the mod for
-# Windows and Android and publish a GitHub release with zilko.xdbot.geode attached.
-# The in-game auto updater installs it from there.
+# Publish a GitHub release whose tag matches "version" in mod.json (2.5.2 or
+# v2.5.2). This builds the mod for Windows and Android and attaches
+# zilko.xdbot.geode to that release; the in-game auto updater installs it.
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - "v*"
+  release:
+    types: [published]
 
 jobs:
   build:
@@ -72,14 +71,9 @@ jobs:
           [ -n "$file" ] || { echo "zilko.xdbot.geode not found"; exit 1; }
           echo "file=$file" >> "$GITHUB_OUTPUT"
 
-      - name: Release notes from changelog
-        run: awk 'NR==1{next} /^# /{exit} {print}' changelog.md > notes.md
-
       - name: Publish
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          name: xdBot ${{ github.ref_name }}
-          body_path: notes.md
           files: ${{ steps.geode.outputs.file }}
           fail_on_unmatched_files: true

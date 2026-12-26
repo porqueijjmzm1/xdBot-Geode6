@@ -24,9 +24,10 @@ The auto updater reads `https://api.github.com/repos/porqueijjmzm1/xdBot-Geode6/
 **The repository must be public** for this to work.
 
 1. Bump `"version"` in `mod.json` (for example `v2.5.2`) and add a `changelog.md` entry.
-2. Build the `.geode` (see `BUILDING-WINDOWS.md`).
-3. Create a GitHub release whose tag is the same version (`v2.5.2`), not marked as pre-release,
-   and attach the file named exactly `zilko.xdbot.geode`.
+2. Commit and push to `main`.
+3. Publish a GitHub release whose tag is the same version (`v2.5.2` or `2.5.2`), not marked as
+   pre-release. The `Release` workflow builds the mod and attaches `zilko.xdbot.geode` to it
+   within a few minutes (you can also attach a file with exactly that name yourself).
 
 Players with an older version get it on their next game start.
 
