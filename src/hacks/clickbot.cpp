@@ -3,6 +3,8 @@
 
 #include <Geode/modify/GJBaseGameLayer.hpp>
 
+#include <random>
+
 $execute { 
     auto & g = Global::get();
 
@@ -115,7 +117,17 @@ void Clickbot::playSound(std::string id) {
     result = c.channel->setVolume((settings.volume / 100.f) * (masterVol / 100.f));
     if (result != FMOD_OK) return log::debug("Click sound errored. ID: 3");
 
-    result = c.channel->setPitch(g.currentPitch);
+    // Pitch variation: random +-N% per click. Uses its own RNG so the game's
+    // RNG (and therefore macro playback) is never affected.
+    float pitchFactor = 1.f;
+    int variation = static_cast<int>(g.mod->getSavedValue<int64_t>("clickbot_pitch_variation"));
+    if (variation > 0) {
+        static std::mt19937 rng{ std::random_device{}() };
+        float range = std::min(variation, 50) / 100.f;
+        pitchFactor = std::uniform_real_distribution<float>(1.f - range, 1.f + range)(rng);
+    }
+
+    result = c.channel->setPitch(g.currentPitch * pitchFactor);
     if (result != FMOD_OK) return log::debug("Click sound errored. ID: 4");
 
     FMOD::DSP* pitchShifter = c.pitchShifter;

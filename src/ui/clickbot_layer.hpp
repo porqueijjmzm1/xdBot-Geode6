@@ -78,9 +78,11 @@ class ClickbotLayer : public xdb::Popup<> {
 
     Slider* volumeSlider = nullptr;
     Slider* pitchSlider = nullptr;
+    Slider* variationSlider = nullptr;
 
     CCLabelBMFont* volumeLabel = nullptr;
     CCLabelBMFont* pitchLabel = nullptr;
+    CCLabelBMFont* variationLabel = nullptr;
 
 private:
 
@@ -123,6 +125,14 @@ public:
         pitchLabel->setString(("Master Pitch (" + oss.str() + ")").c_str());
 
         Mod::get()->setSavedValue("clickbot_pitch", pitch);
+    }
+
+    void updateVariation(CCObject*) {
+        int variation = static_cast<int>(std::round(variationSlider->getThumb()->getValue() * 50.f));
+
+        variationLabel->setString(fmt::format("Pitch Variation (+-{}%)", variation).c_str());
+
+        Mod::get()->setSavedValue("clickbot_pitch_variation", variation);
     }
 
 

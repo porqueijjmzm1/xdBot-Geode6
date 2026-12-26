@@ -219,14 +219,14 @@ bool ClickbotLayer::setup() {
 		menu_selector(ClickbotLayer::updateVolume),
 		0.8f
 	);
-	volumeSlider->setPosition(ccp(128, 49));
+	volumeSlider->setPosition(ccp(128, 57));
 	volumeSlider->setAnchorPoint({ 0.f, 0.f });
 	volumeSlider->setScale(0.65f);
 	volumeSlider->setValue(volume / 300.f);
 	menu->addChild(volumeSlider);
 
 	volumeLabel = CCLabelBMFont::create(("Master Volume (" + std::to_string(volume) + "%)").c_str(), "goldFont.fnt");
-	volumeLabel->setPosition(ccp(128, 35));
+	volumeLabel->setPosition(ccp(128, 44));
 	volumeLabel->setScale(0.35f);
 	menu->addChild(volumeLabel);
 
@@ -237,7 +237,7 @@ bool ClickbotLayer::setup() {
 		menu_selector(ClickbotLayer::updatePitch),
 		0.8f
 	);
-	pitchSlider->setPosition(ccp(128, 7));
+	pitchSlider->setPosition(ccp(128, 26));
 	pitchSlider->setAnchorPoint({ 0.f, 0.f });
 	pitchSlider->setScale(0.65f);
 	pitchSlider->setValue(pitch / 3.f);
@@ -247,35 +247,53 @@ bool ClickbotLayer::setup() {
 	oss << std::fixed << std::setprecision(1) << pitch;
 
 	pitchLabel = CCLabelBMFont::create(("Master Pitch (" + oss.str() + ")").c_str(), "goldFont.fnt");
-	pitchLabel->setPosition(ccp(128, -7));
+	pitchLabel->setPosition(ccp(128, 13));
 	pitchLabel->setScale(0.35f);
 	menu->addChild(pitchLabel);
+
+	int variation = static_cast<int>(Mod::get()->getSavedValue<int64_t>("clickbot_pitch_variation"));
+
+	variationSlider = Slider::create(
+		this,
+		menu_selector(ClickbotLayer::updateVariation),
+		0.8f
+	);
+	variationSlider->setPosition(ccp(128, -5));
+	variationSlider->setAnchorPoint({ 0.f, 0.f });
+	variationSlider->setScale(0.65f);
+	variationSlider->setValue(variation / 50.f);
+	menu->addChild(variationSlider);
+
+	variationLabel = CCLabelBMFont::create(fmt::format("Pitch Variation (+-{}%)", variation).c_str(), "goldFont.fnt");
+	variationLabel->setPosition(ccp(128, -18));
+	variationLabel->setScale(0.35f);
+	menu->addChild(variationLabel);
 
 	CCSprite* spriteOn = CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png");
 	CCSprite* spriteOff = CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png");
 
 	CCMenuItemToggler* toggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, menu_selector(RecordLayer::toggleSetting));
 	toggle->setScale(0.55f);
-	toggle->setPosition(ccp(73, -40));
+	toggle->setPosition(ccp(73, -48));
 	toggle->toggle(Mod::get()->getSavedValue<bool>("clickbot_playing_only"));
 	toggle->setID("clickbot_playing_only");
 	menu->addChild(toggle);
 
 	lbl = CCLabelBMFont::create("Playing Macro Only", "bigFont.fnt");
-	lbl->setPosition(ccp(88, -40));
+	lbl->setPosition(ccp(88, -48));
 	lbl->setAnchorPoint({ 0, 0.5 });
 	lbl->setScale(0.3f);
 	menu->addChild(lbl);
 
 	toggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, menu_selector(RecordLayer::toggleSetting));
 	toggle->setScale(0.55f);
-	toggle->setPosition(ccp(73, -70));
+	toggle->setPosition(ccp(73, -76));
 	toggle->toggle(Mod::get()->getSavedValue<bool>("clickbot_holding_only"));
 	toggle->setID("clickbot_holding_only");
 	menu->addChild(toggle);
 
 	lbl = CCLabelBMFont::create("Hold Only", "bigFont.fnt");
-	lbl->setPosition(ccp(88, -70));
+	lbl->setPosition(ccp(88, -76));
 	lbl->setAnchorPoint({ 0, 0.5 });
 	lbl->setScale(0.3f);
 	menu->addChild(lbl);

@@ -1,3 +1,7 @@
+# v2.5.2
+
+* Added ClickBot pitch variation: each click plays at a slightly random pitch (up to +-50%), so clicks sound less repetitive. Set it with the "Pitch Variation" slider in the ClickBot menu (0% = off).
+
 # v2.5.1
 
 * Added auto update: on startup the mod checks this port's GitHub releases, downloads the new version and asks you to restart. It can be turned off in the mod settings ("Auto Update").
