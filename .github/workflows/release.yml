@@ -1,0 +1,85 @@
+name: Release
+
+# Push a tag like v2.5.2 (matching "version" in mod.json) to build the mod for
+# Windows and Android and publish a GitHub release with zilko.xdbot.geode attached.
+# The in-game auto updater installs it from there.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        config:
+        - name: Windows
+          os: windows-latest
+          build-type: RelWithDebInfo
+
+        - name: Android32
+          os: ubuntu-latest
+          target: Android32
+
+        - name: Android64
+          os: ubuntu-latest
+          target: Android64
+
+    name: ${{ matrix.config.name }}
+    runs-on: ${{ matrix.config.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the mod
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          bindings: geode-sdk/bindings
+          build-config: ${{ matrix.config.build-type || 'Release' }}
+          export-pdb: true
+          # Pinned: newer bindings target a newer Geode than mod.json's 6.0.0
+          bindings-ref: 3e7ef3e9f5d53c581211c7f9e09549545ea60e59
+          combine: true
+          target: ${{ matrix.config.target }}
+
+  release:
+    name: Publish release
+    runs-on: ubuntu-latest
+    needs: ['build']
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches mod.json version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(jq -r .version mod.json)
+          tag="${GITHUB_REF_NAME}"
+          [ "${version#v}" = "${tag#v}" ] || { echo "Tag $tag does not match mod.json version $version"; exit 1; }
+
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: combine
+
+      - name: Find the .geode
+        id: geode
+        run: |
+          file=$(find "${{ steps.combine.outputs.build-output }}" -name 'zilko.xdbot.geode' | head -1)
+          [ -n "$file" ] || { echo "zilko.xdbot.geode not found"; exit 1; }
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      - name: Release notes from changelog
+        run: awk 'NR==1{next} /^# /{exit} {print}' changelog.md > notes.md
+
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: xdBot ${{ github.ref_name }}
+          body_path: notes.md
+          files: ${{ steps.geode.outputs.file }}
+          fail_on_unmatched_files: true

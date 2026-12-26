@@ -36,7 +36,8 @@ jobs:
           bindings: geode-sdk/bindings
           build-config: ${{ matrix.config.build-type || 'Release' }}
           export-pdb: true
-          bindings-ref: main
+          # Pinned: newer bindings target a newer Geode than mod.json's 6.0.0
+          bindings-ref: 3e7ef3e9f5d53c581211c7f9e09549545ea60e59
           combine: true
           target: ${{ matrix.config.target }}
 
